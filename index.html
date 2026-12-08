@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Questionnaires">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Questionnaires – Réadaptation cardiaque</title>
+<style>
+  :root{
+    --bg:#f4f6f5; --card:#ffffff; --ink:#1d2b2a; --muted:#5d6b69;
+    --accent:#1f6f6a; --accent-ink:#ffffff; --accent-soft:#e1efed;
+    --danger:#a33a2f; --line:#d6dedc; --sel:#1f6f6a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:20px;line-height:1.4}
+  #app{min-height:100%;display:flex;flex-direction:column}
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+  header.top .t{font-weight:600;font-size:18px;color:var(--accent)}
+  header.top .sub{font-size:15px;color:var(--muted)}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 2px 14px rgba(0,0,0,.06);padding:34px 34px;width:100%;max-width:860px}
+  h1{font-size:30px;margin:0 0 12px} h2{font-size:24px;margin:0 0 14px}
+  p{margin:0 0 14px} .muted{color:var(--muted)}
+  label.f{display:block;font-weight:600;margin:18px 0 6px;font-size:18px}
+  input[type=text],input[type=date],input[type=password],select{width:100%;font-size:22px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:60px;padding:0 28px;font-size:21px;font-weight:600;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+  .btn.sec{background:#fff;color:var(--accent)}
+  .btn.danger{background:#fff;color:var(--danger);border-color:var(--danger)}
+  .btn.small{min-height:44px;font-size:17px;padding:0 16px}
+  .btn:disabled{opacity:.4}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}
+  .row.end{justify-content:flex-end}
+  .err{color:var(--danger);font-weight:600;margin-top:10px;min-height:1.4em}
+  .warn{background:#fff6e5;border:1px solid #e9c77d;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:17px}
+
+  /* Question screens */
+  .qwrap{width:100%;max-width:900px}
+  .progress{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+  .progress > div{height:100%;background:var(--accent);transition:width .25s}
+  .qmeta{display:flex;justify-content:space-between;font-size:16px;color:var(--muted);margin-bottom:18px}
+  .stem{font-size:19px;font-style:italic;color:var(--muted);margin-bottom:10px}
+  .section{display:inline-block;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:6px 12px;border-radius:8px;margin-bottom:14px}
+  .qtext{font-size:30px;font-weight:600;line-height:1.3;margin-bottom:30px}
+  .opts{display:flex;flex-direction:column;gap:14px}
+  .opt{display:flex;align-items:center;gap:18px;min-height:76px;padding:12px 22px;border:2px solid var(--line);border-radius:16px;background:#fff;font-size:25px;cursor:pointer;text-align:left;color:var(--ink);width:100%}
+  .opt .dot{flex:0 0 30px;height:30px;border-radius:50%;border:3px solid var(--line)}
+  .opt.on{border-color:var(--sel);background:var(--accent-soft)}
+  .opt.on .dot{border-color:var(--sel);background:var(--sel);box-shadow:inset 0 0 0 5px #fff}
+  .navq{display:flex;justify-content:space-between;margin-top:28px}
+
+  /* Admin */
+  .admin{width:100%;max-width:1100px;align-self:center}
+  table{width:100%;border-collapse:collapse;font-size:17px;background:#fff;border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:var(--accent-soft);font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .corner{position:fixed;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:22px;opacity:.6}
+  .detail{font-size:16px;columns:2;column-gap:30px;margin-top:10px}
+  .detail div{break-inside:avoid;padding:3px 0;border-bottom:1px dotted var(--line)}
+  @media (max-width:700px){.qtext{font-size:24px}.opt{font-size:21px;min-height:64px}.detail{columns:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =====================================================================
+   Questionnaires : CAQ-FR (anxiété cardiaque) + Ricci & Gagnon
+   Données stockées UNIQUEMENT dans le navigateur de la tablette
+   (localStorage). Export CSV / sauvegarde JSON depuis l'espace soignant.
+   ===================================================================== */
+
+const STORE_KEY = 'rc_questionnaires_records_v1';
+const PIN_KEY   = 'rc_questionnaires_pin_v1';
+
+/* ---------- Contenu des questionnaires (texte des PDF sources) ---------- */
+const CAQ_SCALE = [
+  {l:'Jamais',v:0},{l:'Rarement',v:1},{l:'Parfois',v:2},{l:'Souvent',v:3},{l:'Toujours',v:4}
+];
+const CAQ_STEM = 'Lorsque je ressens un inconfort à la poitrine ou lorsque mon coeur bat rapidement :';
+const CAQ_ITEMS = [
+  'Je suis attentif à mes battements cardiaques',
+  'J’évite les efforts physiques',
+  'La nuit, je suis réveillé par les battements rapides de mon cœur',
+  'La nuit, je suis réveillé par des douleurs ou un inconfort à la poitrine',
+  'Je vérifie mon pouls',
+  'J’évite l’exercice et autres travaux physiques',
+  'Je peux sentir mon coeur dans ma poitrine',
+  'J’évite les activités qui font battre mon cœur plus rapidement',
+  'Je me sens en sécurité près d’un hôpital, d’un médecin ou d’autres services médicaux',
+  'J’évites les activités qui me font transpirer',
+  'Je m’inquiète de faire une crise cardiaque',
+  'J’ai de la difficulté à me concentrer sur autres choses',
+  'Je deviens effrayé',
+  'Je veux être examiné par un médecin',
+  'J’en parle à ma famille et mes amis'
+];
+
+/* Sous-échelles CAQ-FR (numéros des items de la version française à 15 items),
+   identiques à celles utilisées dans le mémoire de M2.
+   Pour modifier une sous-échelle, il suffit de changer la liste ci-dessous. */
+const CAQ_SUBSCALES = [
+  {key:'CAQ_peur',        label:'Peur',                       items:[1,12,13]},
+  {key:'CAQ_vigilance',   label:'Vigilance',                  items:[1,3,5,6]},
+  {key:'CAQ_evitement',   label:'Évitement',                  items:[2,6,8,10]},
+  {key:'CAQ_reassurance', label:'Recherche de réassurance',   items:[9,14,15]},
+];
+const caqKey = n => 'CAQ_'+String(n).padStart(2,'0');
+function caqSubscores(src){ // src : réponses ou passation enregistrée
+  const out={};
+  CAQ_SUBSCALES.forEach(sc=>{
+    const v=sc.items.map(n=>src[caqKey(n)]);
+    out[sc.key] = v.every(x=>x!==undefined && x!=='' && x!==null) ? Math.round(v.reduce((a,b)=>a+Number(b),0)/v.length*100)/100 : null;
+  });
+  return out;
+}
+
+const RG_SECTIONS = {
+  A:'(A) Comportements sédentaires',
+  B:'(B) Activités physiques de loisirs (dont sports)',
+  C:'(C) Activités physiques quotidiennes'
+};
+const five = arr => arr.map((l,i)=>({l, v:i+1}));
+const RG_ITEMS = [
+  {id:'A1',sec:'A',text:'Combien de temps passez-vous en position assise par jour (loisirs, télé, ordinateur, travail, etc) ?',
+   opts:five(['+ de 5 h','4 à 5 h','3 à 4 h','2 à 3 h','Moins de 2 h'])},
+  {id:'B1',sec:'B',text:'Pratiquez-vous régulièrement une ou des activités physiques ?',
+   opts:[{l:'Non',v:1},{l:'Oui',v:5}]},
+  {id:'B2',sec:'B',skipIfNo:true,text:'À quelle fréquence pratiquez-vous l’ensemble de ces activités ?',
+   opts:five(['1 à 2 fois / mois','1 fois / semaine','2 fois / semaine','3 fois / semaine','4 fois / semaine'])},
+  {id:'B3',sec:'B',skipIfNo:true,text:'Combien de minutes consacrez-vous en moyenne à chaque séance d’activité physique ?',
+   opts:five(['Moins de 15 min','16 à 30 min','31 à 45 min','46 à 60 min','Plus de 60 min'])},
+  {id:'B4',sec:'B',skipIfNo:true,text:'Habituellement, comment percevez-vous votre effort ? Le chiffre 1 représentant un effort très facile et le 5, un effort difficile.',
+   opts:five(['1 – effort très facile','2','3','4','5 – effort difficile'])},
+  {id:'C1',sec:'C',text:'Quelle intensité d’activité physique votre travail requiert-il ?',
+   opts:five(['Légère','Modérée','Moyenne','Intense','Très intense'])},
+  {id:'C2',sec:'C',text:'En dehors de votre travail régulier, combien d’heures consacrez-vous par semaine aux travaux légers : bricolage, jardinage, ménage, etc. ?',
+   opts:five(['Moins de 2 h','3 à 4 h','5 à 6 h','7 à 9 h','Plus de 10 h'])},
+  {id:'C3',sec:'C',text:'Combien de minutes par jour consacrez-vous à la marche ?',
+   opts:five(['Moins de 15 min','16 à 30 min','31 à 45 min','46 à 60 min','Plus de 60 min'])},
+  {id:'C4',sec:'C',text:'Combien d’étages, en moyenne, montez-vous à pied chaque jour ?',
+   opts:five(['Moins de 2','3 à 5','6 à 10','11 à 15','Plus de 16'])}
+];
+
+const TIMEPOINTS = ['Entrée en réadaptation','Fin de programme','Suivi','Autre'];
+
+/* ---------- Étapes du parcours patient ---------- */
+const STEPS = [
+  {type:'intro', q:'CAQ'},
+  ...CAQ_ITEMS.map((t,i)=>({type:'q', q:'CAQ', key:'CAQ_'+String(i+1).padStart(2,'0'), n:i+1,
+      text:t, stem: i>=10 ? CAQ_STEM : null, opts:CAQ_SCALE})),
+  ...RG_ITEMS.map((it,j)=>({type:'q', q:'RG', key:'RG_'+it.id, n:it.id, skipIfNo:!!it.skipIfNo, transition: j===0, text:it.text, section:RG_SECTIONS[it.sec], opts:it.opts})),
+];
+const Q_STEPS = STEPS.filter(s=>s.type==='q');
+
+/* ---------- Stockage ---------- */
+function loadRecords(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); }catch(e){ return []; } }
+function saveRecords(r){ localStorage.setItem(STORE_KEY, JSON.stringify(r)); }
+function getPin(){ try{ return localStorage.getItem(PIN_KEY); }catch(e){ return null; } }
+function setPin(p){ localStorage.setItem(PIN_KEY, p); }
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+/* ---------- Scores ---------- */
+function computeScores(ans){
+  const caq = CAQ_ITEMS.map((_,i)=>ans['CAQ_'+String(i+1).padStart(2,'0')]);
+  const caqSum = caq.every(v=>v!==undefined) ? caq.reduce((a,b)=>a+b,0) : null;
+  const caqMean = caqSum===null ? null : Math.round(caqSum/caq.length*100)/100;
+  const g = ids => ids.map(id=>ans['RG_'+id]);
+  const sum = arr => arr.every(v=>v!==undefined) ? arr.reduce((a,b)=>a+b,0) : null;
+  // Questions B2-B4 sautées si "Non" à B1 : comptées 0 point
+  const skipped = ans['RG_B1']===1;
+  const B_ = skipped ? [ans['RG_B1'],0,0,0] : g(['B1','B2','B3','B4']);
+  const A = sum(g(['A1'])), B = sum(B_), C = sum(g(['C1','C2','C3','C4']));
+  const T = (A!==null&&B!==null&&C!==null) ? A+B+C : null;
+  let profil = '';
+  if(T!==null) profil = T<18 ? 'Inactif' : (T<=35 ? 'Actif' : 'Très actif');
+  return {CAQ_moyenne_globale:caqMean, ...caqSubscores(ans), CAQ_somme_brute:caqSum, RG_total_A:A, RG_total_B:B, RG_total_C:C, RG_total:T, RG_profil:profil};
+}
+
+/* ---------- État ---------- */
+let S = { screen: getPin() ? 'home' : 'firstpin', session:null, step:0, afterPin:null, msg:'' };
+const app = document.getElementById('app');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function go(screen, extra){ Object.assign(S, {screen, msg:''}, extra||{}); render(); window.scrollTo(0,0); }
+
+function header(sub){
+  return `<header class="top"><div><div class="t">Pôle de réadaptation cardiaque</div>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div></header>`;
+}
+
+/* ---------- Écrans ---------- */
+function render(){
+  const f = SCREENS[S.screen]; app.innerHTML = f(); if(f.after) f.after();
+}
+const SCREENS = {};
+
+SCREENS.firstpin = () => `${header('Première utilisation')}
+<main><div class="card">
+  <h1>Créer un code soignant</h1>
+  <p class="muted">Ce code (4 chiffres ou plus) protège l’accès à l’espace soignant et permet de quitter le mode patient. Il verrouille l’interface mais ne chiffre pas les données.</p>
+  <label class="f" for="p1">Code</label><input id="p1" type="password" inputmode="numeric" autocomplete="off">
+  <label class="f" for="p2">Confirmer le code</label><input id="p2" type="password" inputmode="numeric" autocomplete="off">
+  <div class="err" id="err"></div>
+  <div class="row end"><button class="btn" onclick="createPin()">Enregistrer</button></div>
+</div></main>`;
+function createPin(){
+  const a=document.getElementById('p1').value.trim(), b=document.getElementById('p2').value.trim();
+  if(!/^\d{4,}$/.test(a)) return showErr('Le code doit contenir au moins 4 chiffres.');
+  if(a!==b) return showErr('Les deux codes ne correspondent pas.');
+  setPin(a); go('home');
+}
+function showErr(m){ const e=document.getElementById('err'); if(e) e.textContent=m; }
+
+SCREENS.home = () => `${header()}
+<main><div class="card" style="text-align:center">
+  <h1>Questionnaires patient</h1>
+  <p class="muted">Anxiété cardiaque (CAQ-FR) et niveau d’activité physique (Ricci &amp; Gagnon)</p>
+  <div class="row" style="justify-content:center">
+    <button class="btn" onclick="askPin('setup')">Nouveau patient</button>
+    <button class="btn sec" onclick="askPin('admin')">Espace soignant</button>
+  </div>
+</div></main>`;
+
+function askPin(target){ go('pin',{afterPin:target}); }
+SCREENS.pin = () => `${header('Accès soignant')}
+<main><div class="card" style="max-width:480px">
+  <h2>Code soignant</h2>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')checkPin()">
+  <div class="err" id="err"></div>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn sec" onclick="${S.session?`go('q',{})`:`go('home')`}">Annuler</button>
+    <button class="btn" onclick="checkPin()">Valider</button>
+  </div>
+</div></main>`;
+SCREENS.pin.after = () => document.getElementById('pin').focus();
+function checkPin(){
+  if(document.getElementById('pin').value.trim()!==getPin()) return showErr('Code incorrect.');
+  const t=S.afterPin;
+  if(t==='quit'){ S.session=null; go('home'); return; }
+  go(t);
+}
+
+SCREENS.setup = () => `${header('Nouveau patient – à remplir par le soignant')}
+<main><div class="card">
+  <h2>Informations de passation</h2>
+  <label class="f" for="code">Code patient (pseudonymisé – pas de nom)</label>
+  <input id="code" type="text" autocomplete="off" autocapitalize="characters" placeholder="ex. RC-0042">
+  <label class="f" for="tp">Temps de mesure</label>
+  <select id="tp">${TIMEPOINTS.map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+  <label class="f" for="dt">Date de passation</label>
+  <input id="dt" type="date" value="${today()}">
+  <div class="err" id="err"></div>
+  <div id="dup"></div>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn sec" onclick="go('home')">Annuler</button>
+    <button class="btn" onclick="startSession()">Remettre la tablette au patient</button>
+  </div>
+</div></main>`;
+function startSession(force){
+  const code=document.getElementById('code').value.trim().toUpperCase();
+  const tp=document.getElementById('tp').value, dt=document.getElementById('dt').value;
+  if(!code) return showErr('Indiquez un code patient.');
+  if(!dt) return showErr('Indiquez la date.');
+  if(!force && loadRecords().some(r=>r.code_patient===code && r.temps_mesure===tp)){
+    document.getElementById('dup').innerHTML = `<div class="warn">Une passation existe déjà pour <b>${esc(code)}</b> – « ${esc(tp)} ». Continuer quand même ?
+      <div class="row"><button class="btn small" onclick="startSession(true)">Oui, continuer</button></div></div>`;
+    return;
+  }
+  S.session = {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), code_patient:code, temps_mesure:tp, date_passation:dt, debut:new Date().toISOString(), ans:{}};
+  go('q',{step:0});
+}
+
+SCREENS.q = () => {
+  const st = STEPS[S.step];
+  const corner = `<button class="corner" aria-label="Accès soignant" onclick="go('pin',{afterPin:'quit'})">⋯</button>`;
+  if(st.type==='intro'){
+    return `${header('Questionnaires patient')}
+    <main><div class="card">
+      <h1>Bienvenue</h1>
+      <p style="font-size:23px">Vous allez répondre à quelques questions sur votre ressenti cardiaque, puis sur votre activité physique.</p>
+      <p style="font-size:23px">Pour chaque question, touchez la réponse qui vous correspond le mieux. Il n’y a pas de bonne ou de mauvaise réponse.</p>
+      <p class="muted">Environ 5 minutes · Vous pouvez revenir en arrière à tout moment.</p>
+      <div class="row end"><button class="btn" onclick="nextStep()">Commencer ›</button></div>
+    </div></main>${corner}`;
+  }
+  const cur = S.session.ans[st.key];
+  const visible = Q_STEPS.filter(q=>!isSkipped(q)), idx = visible.indexOf(st);
+  const pct = Math.round(idx/visible.length*100);
+  const localN = `Question ${idx+1} / ${visible.length}`;
+  return `${header(st.q==='CAQ'?'Ressenti cardiaque':'Activité physique')}
+  <main><div class="qwrap">
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <div class="qmeta"><span>${localN}</span><span>${pct} %</span></div>
+    <div class="card">
+      ${st.transition?`<div class="stem" style="font-style:normal;font-weight:600;color:var(--accent)">Merci ! Les questions suivantes portent maintenant sur votre activité physique.</div>`:''}
+      ${st.section?`<div class="section">${esc(st.section)}</div>`:''}
+      ${st.stem?`<div class="stem">${esc(st.stem)}</div>`:''}
+      <div class="qtext">${esc(st.text)}</div>
+      <div class="opts">${st.opts.map(o=>`<button class="opt ${cur===o.v?'on':''}" onclick="answer(${o.v})"><span class="dot"></span>${esc(o.l)}</button>`).join('')}</div>
+      <div class="navq">
+        <button class="btn sec" onclick="prevStep()">‹ Retour</button>
+        <button class="btn" ${cur===undefined?'disabled':''} onclick="nextStep()">${STEPS.slice(S.step+1).every(isSkipped)?'Terminer':'Suivant ›'}</button>
+      </div>
+    </div>
+  </div></main>${corner}`;
+};
+let advTimer=null;
+function answer(v){
+  const st=STEPS[S.step]; S.session.ans[st.key]=v; render();
+  clearTimeout(advTimer); advTimer=setTimeout(nextStep, 350);
+}
+const isSkipped = st => st.type==='q' && st.skipIfNo && S.session && S.session.ans['RG_B1']===1;
+function prevStep(){ clearTimeout(advTimer); let i=S.step-1; while(i>0 && isSkipped(STEPS[i])) i--; if(i>=0){ S.step=i; render(); } }
+function nextStep(){
+  clearTimeout(advTimer);
+  const st=STEPS[S.step];
+  if(st.type==='q' && S.session.ans[st.key]===undefined) return;
+  if(st.key==='RG_B1' && S.session.ans['RG_B1']===1){ ['RG_B2','RG_B3','RG_B4'].forEach(k=>delete S.session.ans[k]); }
+  let i=S.step+1; while(i<STEPS.length && isSkipped(STEPS[i])) i++;
+  if(i < STEPS.length){ S.step=i; render(); window.scrollTo(0,0); return; }
+  finishSession();
+}
+function finishSession(){
+  const s=S.session, rec={id:s.id, code_patient:s.code_patient, date_passation:s.date_passation, temps_mesure:s.temps_mesure,
+    debut:s.debut, fin:new Date().toISOString()};
+  Q_STEPS.forEach(q=>rec[q.key]=s.ans[q.key]??'');
+  rec.RG_B2_B4_sautees = s.ans['RG_B1']===1 ? 'oui' : 'non';
+  Object.assign(rec, computeScores(s.ans));
+  try{ const r=loadRecords(); r.push(rec); saveRecords(r); S.session=null; go('done'); }
+  catch(e){ alert('Erreur d’enregistrement : '+e.message+'\nPrévenez le soignant.'); }
+}
+
+SCREENS.done = () => `${header()}
+<main><div class="card" style="text-align:center">
+  <h1>Merci !</h1>
+  <p style="font-size:23px">Vos réponses ont bien été enregistrées.<br>Vous pouvez rendre la tablette au soignant.</p>
+  <div class="row" style="justify-content:center"><button class="btn sec" onclick="go('home')">Retour à l’accueil</button></div>
+</div></main>`;
+
+/* ---------- Espace soignant ---------- */
+SCREENS.admin = () => {
+  const recs = loadRecords().slice().sort((a,b)=>(b.fin||'').localeCompare(a.fin||''));
+  return `${header('Espace soignant')}
+  <main style="justify-content:flex-start"><div class="admin">
+    <div class="card" style="max-width:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <h2 style="margin:0">${recs.length} passation${recs.length>1?'s':''} enregistrée${recs.length>1?'s':''}</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn small" onclick="exportCSV()">Exporter CSV</button>
+          <button class="btn small sec" onclick="go('itemmeans',{tpFilter:'Tous'})">Moyennes CAQ</button>
+          <button class="btn small sec" onclick="exportJSON()">Sauvegarde complète</button>
+          <button class="btn small sec" onclick="document.getElementById('imp').click()">Importer une sauvegarde</button>
+          <input id="imp" type="file" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+        </div>
+      </div>
+      <p class="muted" style="margin-top:12px;font-size:16px">Les données sont stockées uniquement dans ce navigateur, sur cette tablette. Exportez régulièrement : vider les données du navigateur les efface définitivement.</p>
+      ${recs.length?`<div style="overflow-x:auto"><table>
+        <thead><tr><th>Date</th><th>Code</th><th>Temps</th><th>CAQ (moyenne)</th><th>Ricci-Gagnon</th><th>Profil</th><th></th></tr></thead>
+        <tbody>${recs.map(r=>`<tr>
+          <td>${esc(r.date_passation)}</td><td><b>${esc(r.code_patient)}</b></td><td>${esc(r.temps_mesure)}</td>
+          <td class="num">${fmt(r.CAQ_moyenne_globale)} / 4</td><td class="num">${r.RG_total??'–'} / 45</td>
+          <td><span class="pill">${esc(r.RG_profil||'–')}</span></td>
+          <td style="white-space:nowrap"><button class="btn small sec" onclick="go('detail',{detailId:'${r.id}'})">Détail</button></td>
+        </tr>`).join('')}</tbody></table></div>`:'<p>Aucune donnée pour le moment.</p>'}
+      <div class="row" style="justify-content:space-between">
+        <button class="btn sec" onclick="go('home')">‹ Accueil</button>
+        <div style="display:flex;gap:10px"><button class="btn sec" onclick="go('changepin')">Changer le code</button>
+        <button class="btn" onclick="go('setup')">Nouveau patient</button></div>
+      </div>
+    </div>
+  </div></main>`;
+};
+
+SCREENS.detail = () => {
+  const r = loadRecords().find(x=>x.id===S.detailId); if(!r) return SCREENS.admin();
+  const lab = (st,v) => (st.opts.find(o=>o.v===v)||{}).l ?? '–';
+  return `${header('Détail de la passation')}
+  <main style="justify-content:flex-start"><div class="admin"><div class="card" style="max-width:none">
+    <h2>${esc(r.code_patient)} · ${esc(r.temps_mesure)} · ${esc(r.date_passation)}</h2>
+    <p><b>CAQ-FR – moyenne globale :</b> ${fmt(r.CAQ_moyenne_globale)} / 4 (somme ${r.CAQ_somme_brute} / 60) &nbsp;·&nbsp;
+       <b>Ricci &amp; Gagnon :</b> A ${r.RG_total_A} + B ${r.RG_total_B} + C ${r.RG_total_C} = <b>${r.RG_total}</b> (${esc(r.RG_profil)})</p>
+    ${(()=>{ const sub=caqSubscores(r); return `<p><b>Sous-scores CAQ-FR (moyennes 0–4) :</b> ${CAQ_SUBSCALES.map(sc=>`${esc(sc.label)} ${fmt(sub[sc.key])}`).join(' &nbsp;·&nbsp; ')}</p>`; })()}
+    <h3>Anxiété cardiaque (0 = Jamais … 4 = Toujours)</h3>
+    <div class="detail">${Q_STEPS.filter(s=>s.q==='CAQ').map(s=>`<div>${s.n}. ${esc(s.text)} — <b>${r[s.key]}</b> (${esc(lab(s,r[s.key]))})</div>`).join('')}</div>
+    <h3>Ricci &amp; Gagnon (points 1 à 5)</h3>
+    <div class="detail">${Q_STEPS.filter(s=>s.q==='RG').map(s=>`<div>${esc(s.n)}. ${esc(s.text)} — ${r[s.key]===''||r[s.key]===undefined?'<i>sautée (0 point)</i>':`<b>${r[s.key]}</b> (${esc(lab(s,r[s.key]))})`}</div>`).join('')}</div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn sec" onclick="go('admin')">‹ Retour</button>
+      <button class="btn danger" onclick="delRecord('${r.id}')">Supprimer cette passation</button>
+    </div>
+  </div></div></main>`;
+};
+function delRecord(id){
+  const r=loadRecords().find(x=>x.id===id);
+  if(!confirm(`Supprimer définitivement la passation ${r.code_patient} – ${r.temps_mesure} (${r.date_passation}) ?\nCette action est irréversible.`)) return;
+  saveRecords(loadRecords().filter(x=>x.id!==id)); go('admin');
+}
+
+const fmt = v => (v===null||v===undefined||v==='') ? '–' : Number(v).toFixed(2).replace('.',',');
+const recMean = r => { // moyenne globale, recalculée si absente (anciennes passations)
+  if(r.CAQ_moyenne_globale!==undefined && r.CAQ_moyenne_globale!==null) return r.CAQ_moyenne_globale;
+  return r.CAQ_somme_brute!=null ? r.CAQ_somme_brute/15 : null; };
+SCREENS.itemmeans = () => {
+  const all = loadRecords(); const tp = S.tpFilter||'Tous';
+  const recs = tp==='Tous' ? all : all.filter(r=>r.temps_mesure===tp);
+  const caqSteps = Q_STEPS.filter(s=>s.q==='CAQ');
+  const stat = key => { const v=recs.map(r=>r[key]).filter(x=>x!==''&&x!==undefined&&x!==null).map(Number);
+    if(!v.length) return {m:null,sd:null,n:0}; const m=v.reduce((a,b)=>a+b,0)/v.length;
+    const sd = v.length>1 ? Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1)) : null; return {m,sd,n:v.length}; };
+  const gm = (()=>{ const v=recs.map(recMean).filter(x=>x!==null); if(!v.length) return {m:null,sd:null,n:0};
+    const m=v.reduce((a,b)=>a+b,0)/v.length; const sd=v.length>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1)):null; return {m,sd,n:v.length}; })();
+  return `${header('Anxiété cardiaque – moyennes')}
+  <main style="justify-content:flex-start"><div class="admin"><div class="card" style="max-width:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <h2 style="margin:0">CAQ-FR · ${recs.length} passation${recs.length>1?'s':''}</h2>
+      <select style="width:auto;font-size:18px;padding:8px 12px" onchange="go('itemmeans',{tpFilter:this.value})">
+        ${['Tous',...TIMEPOINTS].map(t=>`<option ${t===tp?'selected':''}>${esc(t)}</option>`).join('')}
+      </select>
+    </div>
+    <p style="margin-top:14px"><b>Moyenne globale :</b> ${fmt(gm.m)} / 4 ${gm.sd!==null?`(écart-type ${fmt(gm.sd)})`:''}</p>
+    <h3>Sous-scores</h3>
+    <div style="overflow-x:auto;margin-bottom:22px"><table>
+      <thead><tr><th>Sous-échelle</th><th>Items</th><th>Moyenne (0–4)</th><th>Écart-type</th><th>n</th></tr></thead>
+      <tbody>${CAQ_SUBSCALES.map(sc=>{ const v=recs.map(r=>caqSubscores(r)[sc.key]).filter(x=>x!==null);
+        const m=v.length?v.reduce((a,b)=>a+b,0)/v.length:null; const sd=v.length>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1)):null;
+        return `<tr><td><b>${esc(sc.label)}</b></td><td>${sc.items.join(', ')}</td><td class="num"><b>${fmt(m)}</b></td><td class="num">${fmt(sd)}</td><td class="num">${v.length}</td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <h3>Items</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Item</th><th>Moyenne (0–4)</th><th>Écart-type</th><th>n</th></tr></thead>
+      <tbody>${caqSteps.map(s=>{ const x=stat(s.key); return `<tr><td>${s.n}</td><td>${esc(s.text)}</td>
+        <td class="num"><b>${fmt(x.m)}</b></td><td class="num">${fmt(x.sd)}</td><td class="num">${x.n}</td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <div class="row"><button class="btn sec" onclick="go('admin')">‹ Retour</button></div>
+  </div></div></main>`;
+};
+
+SCREENS.changepin = () => `${header('Changer le code soignant')}
+<main><div class="card" style="max-width:520px">
+  <label class="f" for="p1">Nouveau code</label><input id="p1" type="password" inputmode="numeric">
+  <label class="f" for="p2">Confirmer</label><input id="p2" type="password" inputmode="numeric">
+  <div class="err" id="err"></div>
+  <div class="row" style="justify-content:space-between"><button class="btn sec" onclick="go('admin')">Annuler</button>
+  <button class="btn" onclick="changePin()">Enregistrer</button></div>
+</div></main>`;
+function changePin(){
+  const a=document.getElementById('p1').value.trim(), b=document.getElementById('p2').value.trim();
+  if(!/^\d{4,}$/.test(a)) return showErr('Au moins 4 chiffres.');
+  if(a!==b) return showErr('Les codes ne correspondent pas.');
+  setPin(a); go('admin');
+}
+
+/* ---------- Export / import ---------- */
+const COLS = ['id','code_patient','date_passation','temps_mesure','debut','fin',
+  ...Q_STEPS.filter(s=>s.q==='CAQ').map(s=>s.key),'CAQ_moyenne_globale',...CAQ_SUBSCALES.map(sc=>sc.key),'CAQ_somme_brute',
+  ...Q_STEPS.filter(s=>s.q==='RG').map(s=>s.key),'RG_B2_B4_sautees','RG_total_A','RG_total_B','RG_total_C','RG_total','RG_profil'];
+function download(name, content, type){
+  const blob=new Blob([content],{type}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
+}
+const stamp = () => new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+function exportCSV(){
+  const recs=loadRecords(); if(!recs.length) return alert('Aucune donnée à exporter.');
+  const cell=v=>{ v=v??''; v=(typeof v==='number' && !Number.isInteger(v)) ? String(v).replace('.',',') : String(v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const lines=[COLS.join(';'), ...recs.map(r=>{ const rr={...r, ...caqSubscores(r)}; return COLS.map(c=>cell(rr[c])).join(';'); })];
+  download(`questionnaires_${stamp()}.csv`, '﻿'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+}
+function exportJSON(){
+  download(`sauvegarde_questionnaires_${stamp()}.json`, JSON.stringify({version:1, exporte_le:new Date().toISOString(), records:loadRecords()},null,1), 'application/json');
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result); const inc=Array.isArray(data)?data:data.records;
+      if(!Array.isArray(inc)) throw new Error('format inattendu');
+      const cur=loadRecords(), ids=new Set(cur.map(r=>r.id)); const add=inc.filter(r=>r && r.id && !ids.has(r.id));
+      if(!confirm(`${add.length} passation(s) nouvelle(s) à ajouter (${inc.length-add.length} déjà présente(s)). Continuer ?`)) return;
+      saveRecords(cur.concat(add)); go('admin');
+    }catch(e){ alert('Import impossible : '+e.message); }
+  };
+  rd.readAsText(f); input.value='';
+}
+
+render();
+</script>
+</body>
+</html>
